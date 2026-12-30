@@ -400,12 +400,56 @@ CI has three jobs: `server` (tests), `dashboard` (lint, build, types match the s
 | Checked | Only by the automatic checks | Also by hand on a headset, before the tag |
 | Use it for | Tests | The arena |
 
-To make a release, push a tag on `main`:
+### Release a new version
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+1. **Make a branch** from the latest `main`:
+
+   ```bash
+   git switch main && git pull
+   git switch -c feat/battery-alert
+   ```
+
+2. **Commit and push.** CI checks the branch. If you changed `agent/`, also do the steps in [If the agent changed](#if-the-agent-changed).
+
+   ```bash
+   git push -u origin feat/battery-alert
+   ```
+
+3. **Open a pull request and merge it** when CI is green. If the program changed, GitHub makes a pre-release, for example `build-6`.
+
+   ```bash
+   gh pr create
+   gh pr merge --merge
+   ```
+
+4. **Check the pre-release by hand** on headset 203. If you find a bug, fix it in a new branch and check the next build.
+5. **Put a tag on the commit you checked.** Here `build-6` means "the commit this build was made from". Without it, the tag goes on your current commit, which may be a different one.
+
+   ```bash
+   git fetch --tags
+   git tag -a v1.0.0 build-6 -m "First arena release"
+   git push origin v1.0.0
+   ```
+
+6. **Install it at the arena** when GitHub has published the release: [install guide](install-guide.md#back-up-update-or-move-arena).
+
+In Claude Code, `/release` runs the checks, writes the notes and makes the tag. It tags the current commit, so use it only when that commit is already checked on a headset.
+
+### Version numbers
+
+We use SemVer (semantic versioning): `vMAJOR.MINOR.PATCH`.
+
+| Part | Raise it when | Example |
+|---|---|---|
+| PATCH | You only fixed bugs | `v1.0.0` → `v1.0.1` |
+| MINOR | You added a feature, and everything old still works | `v1.0.1` → `v1.1.0` |
+| MAJOR | Something old stops working without manual work, for example headsets need a new setup by cable | `v1.1.0` → `v2.0.0` |
+
+- When you raise a number, the numbers to the right of it go back to 0.
+- If a release has several changes, the biggest one decides.
+- Never move or reuse a published tag. If `v1.0.0` has a bug, release `v1.0.1`.
+- Do not tag every merge. Make a tag only for a version that goes to the arena.
+- The agent has its own version in `agent/app/build.gradle.kts`. It does not have to match the program version.
 
 ### If the agent changed
 
