@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from headset_server import api, create_app, paths, setup_tools
 
-from .conftest import hello, register
+from .conftest import hello, register, settle
 
 FAKE_ADB = r"""#!{python}
 import json, os, sys
@@ -341,15 +341,14 @@ def test_wifi_update_progress_reaches_dashboard(client, adb, monkeypatch, tmp_pa
 
         ws.send_text(json.dumps({"type": "event", "kind": "update_progress",
                                  "payload": {"stage": "downloading", "percent": 45}}))
-        time.sleep(0.2)
+        settle(client, ws)
         assert (update()["stage"], update()["percent"]) == ("downloading", 45)
 
         ws.send_text(json.dumps({"type": "event", "kind": "update_failed", "payload": {"reason": "no space"}}))
-        time.sleep(0.2)
+        settle(client, ws)
         assert (update()["stage"], update()["reason"]) == ("failed", "no space")
 
     with client.websocket_connect("/agent") as ws:  # перезапустившийся агент — обновление закончено
         ws.send_text(hello(creds))
         ws.receive_json()
-        time.sleep(0.2)
-        assert update() is None
+        assert update() is None  # the welcome message comes after the update is cleared

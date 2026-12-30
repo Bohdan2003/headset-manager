@@ -1,17 +1,33 @@
-# Сборка программы Arena. Тег v* — архивы в Releases; запуск вручную — только архивы на странице запуска.
+# Builds the Arena program and puts the archives in Releases.
+# - push to main that changes the program, or a manual run on main: pre-release build-<run number>
+# - tag v*: normal release
+# - manual run on another branch: archives only on the run page
 name: Build Arena
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    # GitHub ignores this filter for tags: a v* tag always builds
+    paths:
+      - "server/**"
+      - "dashboard/**"
+      - "agent/**"
+      - "packaging/**"
+      - ".github/workflows/release.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 env:
-  # На GitHub нет ключа подписи: агент берём готовый, из packaging/prebuilt
+  # GitHub has no signing key: take the ready agent from packaging/prebuilt
   ARENA_PREBUILT_AGENT: "1"
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
@@ -29,20 +45,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: adb для Mac
+      - name: adb for Mac
         if: runner.os == 'macOS'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/tools.zip" https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
           unzip -q "$RUNNER_TEMP/tools.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/platform-tools" >> "$GITHUB_PATH"
-      - name: Сборка
+      - name: Build
         working-directory: server
         run: uv run python ../packaging/build.py
-      - name: Архив Mac
+      - name: Mac archive
         if: runner.os == 'macOS'
-        # ditto, а не zip: внутри .app есть символические ссылки
+        # ditto, not zip: the .app has symbolic links inside
         run: ditto -c -k --keepParent dist/Arena.app "${{ matrix.archive }}"
-      - name: Архив Windows
+      - name: Windows archive
         if: runner.os == 'Windows'
         run: Compress-Archive -Path dist/Arena -DestinationPath "${{ matrix.archive }}"
       - uses: actions/upload-artifact@v4
@@ -50,9 +66,10 @@ jobs:
           name: ${{ matrix.archive }}
           path: ${{ matrix.archive }}
           if-no-files-found: error
+          retention-days: 14 # the long-term copy is in Releases
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -61,6 +78,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" Arena-mac.zip Arena-windows.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+      - run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            args=("$GITHUB_REF_NAME")
+          else
+            args=("build-$GITHUB_RUN_NUMBER" --prerelease --target "$GITHUB_SHA")
+          fi
+          gh release create "${args[@]}" Arena-mac.zip Arena-windows.zip --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

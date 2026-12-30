@@ -3,7 +3,7 @@ import time
 
 from headset_server import commands as commands_module
 
-from .conftest import heartbeat, hello, register
+from .conftest import heartbeat, hello, register, settle
 
 
 def connect_agent(client, creds):
@@ -124,7 +124,7 @@ def test_apps_and_guard_from_agent_show_on_headset(client):
         hb = json.loads(heartbeat())
         hb["guardPkg"] = "com.Anvio.CityZ"
         agent.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, agent)
         [h] = client.get("/api/headsets").json()
         assert [a["title"] for a in h["apps"]] == ["Beat Saber", "City Z"]
         assert h["guardPkg"] == "com.Anvio.CityZ"
@@ -166,7 +166,7 @@ def test_app_vr_flag_survives_restart(settings):
                 {"package": "com.beatgames.beatsaber", "title": "Beat Saber", "vr": True},
                 {"package": "com.whatsapp", "title": "WhatsApp", "vr": False},
             ]}))
-            time.sleep(0.2)
+            settle(c, agent)
         finally:
             ws.__exit__(None, None, None)
     with TestClient(create_app(settings)) as c:
@@ -200,7 +200,7 @@ def test_power_commands_and_screen_state(client):
         hb = json.loads(heartbeat())
         hb["screenOn"] = False
         agent.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, agent)
         assert client.get("/api/headsets").json()[0]["screenOn"] is False
     finally:
         ws.__exit__(None, None, None)
@@ -213,13 +213,13 @@ def test_asleep_headset_refuses_commands_at_once(client):
         hb = json.loads(heartbeat())
         hb["screenOn"] = False
         agent.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, agent)
         [cmd] = post(client, [creds["headsetId"]], "launch", {"pkg": "com.Anvio.CityZ"}).json()
         assert (cmd["status"], cmd["reason"]) == ("failed", "asleep")
 
         hb["screenOn"] = True  # проснулся — команды снова идут
         agent.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, agent)
         [cmd] = post(client, [creds["headsetId"]], "launch", {"pkg": "com.Anvio.CityZ"}).json()
         assert cmd["status"] == "sent"
         assert agent.receive_json()["cmd"] == "launch"

@@ -7,7 +7,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from headset_server import create_app
 
-from .conftest import heartbeat, hello, register
+from .conftest import heartbeat, hello, register, settle, wait_for
 
 
 def headset(client, headset_id):
@@ -42,7 +42,7 @@ def test_agent_heartbeat_makes_headset_online_with_battery(client):
         assert welcome["heartbeatIntervalS"] == 5
 
         ws.send_text(heartbeat(battery=77))
-        time.sleep(0.2)
+        settle(client, ws)
         h = headset(client, creds["headsetId"])
         assert h["online"] is True
         assert h["battery"] == 77
@@ -50,8 +50,7 @@ def test_agent_heartbeat_makes_headset_online_with_battery(client):
         assert h["adb"] == "waiting_confirmation"
         assert h["agentVersion"] == "0.0.1"
 
-    time.sleep(0.2)
-    assert headset(client, creds["headsetId"])["online"] is False
+    assert wait_for(lambda: headset(client, creds["headsetId"])["online"] is False)
 
 
 def test_plugged_power_is_shown_even_when_not_charging(client):
@@ -63,7 +62,7 @@ def test_plugged_power_is_shown_even_when_not_charging(client):
         hb = json.loads(heartbeat(battery=60))
         hb.update(charging=False, plugged=True)
         ws.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, ws)
         h = headset(client, creds["headsetId"])
         assert h["charging"] is False
         assert h["plugged"] is True
@@ -75,7 +74,7 @@ def test_old_agent_without_plugged_field(client):
         ws.send_text(hello(creds))
         ws.receive_json()
         ws.send_text(heartbeat(battery=60))  # no "plugged" field
-        time.sleep(0.2)
+        settle(client, ws)
         h = headset(client, creds["headsetId"])
         assert h["online"] is True
         assert h["plugged"] is None
@@ -108,7 +107,7 @@ def test_bad_message_does_not_drop_connection(client):
         ws.receive_json()
         ws.send_text('{"type": "heartbeat", "battery": 999}')  # не проходит проверку
         ws.send_text(heartbeat(battery=50))
-        time.sleep(0.2)
+        settle(client, ws)
         h = headset(client, creds["headsetId"])
         assert h["online"] is True
         assert h["battery"] == 50
@@ -181,7 +180,7 @@ def test_state_survives_restart(settings):
             ws.send_text(hello(creds))
             ws.receive_json()
             ws.send_text(heartbeat(battery=33))
-            time.sleep(0.2)
+            settle(c, ws)
 
     with TestClient(create_app(settings)) as c:
         h = headset(c, creds["headsetId"])
@@ -215,13 +214,13 @@ def test_controllers_from_heartbeat(client):
             {"side": "left", "battery": 50, "connected": False},
         ]
         ws.send_text(json.dumps(hb))
-        time.sleep(0.2)
+        settle(client, ws)
         assert headset(client, creds["headsetId"])["controllers"] == [
             {"side": "left", "battery": 50, "connected": False},
             {"side": "right", "battery": 40, "connected": True},
         ]
         ws.send_text(heartbeat())  # старый агент без controllers — последние известные остаются
-        time.sleep(0.2)
+        settle(client, ws)
         assert len(headset(client, creds["headsetId"])["controllers"]) == 2
 
 

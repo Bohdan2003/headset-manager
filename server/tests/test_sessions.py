@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from headset_server import create_app
 from headset_server.db import Event, GameSession
-from .conftest import heartbeat, hello, register
+from .conftest import heartbeat, hello, register, settle, wait_for
 
 GAME = "com.Anvio.CityZ"
 OTHER = "com.beatgames.beatsaber"
@@ -32,6 +32,7 @@ def sessions(client):
 
 class Agent:
     def __init__(self, client, creds):
+        self._client = client
         self._cm = client.websocket_connect("/agent")
         self.ws = self._cm.__enter__()
         self.ws.send_text(hello(creds))
@@ -39,11 +40,11 @@ class Agent:
 
     def app(self, pkg):
         self.ws.send_text(heartbeat(current_pkg=pkg))
-        time.sleep(0.15)
+        settle(self._client, self.ws)
 
     def send(self, msg):
         self.ws.send_text(json.dumps(msg))
-        time.sleep(0.15)
+        settle(self._client, self.ws)
 
     def idle_in(self, pkg, seconds):
         """Стоять в приложении pkg, продолжая слать heartbeat (иначе шлем уйдёт в офлайн)."""
@@ -54,16 +55,6 @@ class Agent:
 
     def close(self):
         self._cm.__exit__(None, None, None)
-
-
-def wait_for(fn, timeout=3.0):
-    """Сервер обрабатывает отключение асинхронно — ждём результата, а не фиксированную паузу."""
-    end = time.time() + timeout
-    while True:
-        value = fn()
-        if value or time.time() > end:
-            return value
-        time.sleep(0.1)
 
 
 def test_short_exit_keeps_one_session_long_exit_ends_it(client):

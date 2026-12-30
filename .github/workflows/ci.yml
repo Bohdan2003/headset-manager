@@ -1,13 +1,15 @@
-# Проверки при каждом пуше. Шлем здесь недоступен: работу агента на устройстве проверяем руками на 203.
+# Checks on every push. There is no headset here: agent behavior on a device is checked by hand on 203.
 name: CI
 
 on:
   push:
   pull_request:
+  workflow_call: # release.yml runs the same checks before it builds
 
 jobs:
   server:
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # the tests take about 1 minute; a stuck run must not hold the runner for hours
     defaults:
       run:
         working-directory: server
@@ -36,7 +38,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run build
-      - name: Типы совпадают с моделями сервера
+      - name: Types match the server models
         run: |
           npm run gen:types
           git diff --exit-code -- ../server/schema src/api/protocol.gen.ts src/api/rest.gen.ts
@@ -53,5 +55,5 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      # Проверка компиляции. Этот APK никуда не идёт: он подписан случайным ключом
+      # Compile check only. This APK is not used: it is signed with a random key
       - run: ./gradlew assembleDebug

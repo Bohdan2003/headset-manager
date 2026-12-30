@@ -34,10 +34,10 @@ It starts the server and opens the dashboard. The first time, you set a dashboar
 **For development:**
 
 ```bash
-./scripts/start.sh                # server + dashboard on http://localhost:8000
+HM_ADMIN_TOKEN=dev-admin ./scripts/start.sh   # server + dashboard on http://localhost:8000
 ```
 
-Without a real headset you can use fake ones:
+Without a real headset you can use fake ones (the token must be the same as the server's):
 
 ```bash
 cd server && HM_ADMIN_TOKEN=dev-admin uv run python tools/fake_agent.py --count 3
@@ -65,6 +65,9 @@ Each folder has its own `README.md` with build and run steps.
 
 ## Documentation
 
+- [docs/guides/install-guide.md](docs/guides/install-guide.md): how to install Arena at an arena, computer and headsets.
+- [docs/guides/user-guide.md](docs/guides/user-guide.md): how to use Arena, for operators.
+- [docs/guides/developer-guide.md](docs/guides/developer-guide.md): how the system works and how to change it. Start here if you are new to the code.
 - [docs/tasks/BOARD.md](docs/tasks/BOARD.md): tasks and what is next.
 - [docs/progress/](docs/progress/): what happened, day by day.
 - [docs/architecture/overview.md](docs/architecture/overview.md): how the system must be built.
