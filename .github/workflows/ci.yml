@@ -9,6 +9,7 @@ on:
 jobs:
   server:
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # the tests take about 1 minute; a stuck run must not hold the runner for hours
     defaults:
       run:
         working-directory: server
