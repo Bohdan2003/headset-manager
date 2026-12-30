@@ -75,4 +75,4 @@ Each folder has its own `README.md` with build and run steps.
 - [docs/architecture/protocol.md](docs/architecture/protocol.md): messages between headsets, server and dashboard.
 - [docs/architecture/features/](docs/architecture/features/): one file per feature (protection, power, statistics, updates…).
 - [docs/research/](docs/research/README.md): checks on the real headset.
-- [packaging/README.md](packaging/README.md): how to build the program and make a release.
+- [packaging/README.md](packaging/README.md): how to build the program on your computer.

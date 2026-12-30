@@ -59,7 +59,7 @@ GitHub builds the archive. The repository is private, so you must be signed in t
 3. Scroll down to **Artifacts** and click `Arena-windows.zip`. If it has expired, ask the developer for a new build.
 4. GitHub packs the download into one more zip. Unzip it, and if you see another `Arena-windows.zip` inside, unzip that too.
 
-How to make a release: [packaging/README.md](../../packaging/README.md#github-actions).
+How to make a release: [developer guide](developer-guide.md#release-a-new-version).
 
 ### Start the program
 

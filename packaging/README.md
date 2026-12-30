@@ -35,12 +35,4 @@ We do not rebuild the agent on Windows: it must be signed with the same key as o
 
 ## GitHub Actions
 
-Checks on every push: `.github/workflows/ci.yml`. Build: `.github/workflows/release.yml`.
-
-- A `v*` tag (for example `git tag v1.2.0 && git push origin v1.2.0`) builds the Windows program and puts `Arena-windows.zip` in Releases.
-- A push to `main` that changes `server/`, `dashboard/`, `agent/` or `packaging/` (not only `.md` files) builds it and makes a **pre-release** `build-N`. These builds passed the automatic checks, but nobody tested them on a headset.
-- A manual run (Actions → Build Arena → Run workflow) on `main` also makes a pre-release. On another branch it only builds: the archive is on the run page for 14 days.
-
-The checks from `ci.yml` run first. If they fail, nothing is built.
-
-GitHub machines have no signing key, so the agent is not rebuilt there: it takes `packaging/prebuilt/agent.apk` from the repository (`ARENA_PREBUILT_AGENT=1`). If the agent version in the code changed, first build the program on the Mac and commit the new `packaging/prebuilt/`. Otherwise the build stops with an error.
+GitHub builds the Windows program after a merge to `main` and for `v*` tags. When it runs, how to make a release and what to do after an agent change: [developer guide, CI/CD](../docs/guides/developer-guide.md#7-cicd).

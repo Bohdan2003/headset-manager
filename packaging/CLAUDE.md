@@ -15,8 +15,10 @@ Inside: the dashboard build, `adb`, the agent (`prebuilt/agent.apk`, updated whe
 
 ## CI/CD (`.github/workflows/`)
 
+Full description: `docs/guides/developer-guide.md`, section 7.
+
 - `ci.yml`, on every push: server tests, dashboard lint and build, types match the server, agent compiles.
 - `release.yml`: runs the CI checks, then the Windows build. `v*` tag → release. Push to `main` that changes the program, or a manual run on `main` → pre-release `build-N`. Manual run on another branch → archive only on the run page.
 - GitHub has no signing key, so the agent is not rebuilt there: it takes `prebuilt/agent.apk` (`ARENA_PREBUILT_AGENT=1`). `build.py` stops if its version does not match the code. So after an agent change: build on the Mac and commit the new `prebuilt/`.
-- `gh` is not logged in on this computer. Check runs on the website.
+- `gh` is logged in on this computer and can read runs and releases. Its token can't create pull requests: open them on the website.
 - Node.js 20 warning in Actions: raise action versions later.

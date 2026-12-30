@@ -348,7 +348,7 @@ Read the new file before you commit it. Migrations run when the server starts.
 | protocol types | `npm run gen:types`, then no changes in git |
 | agent | `./gradlew assembleDebug` (it only compiles, there are no agent tests) |
 
-GitHub Actions runs the same checks on every push. It has no headset, so behavior on a device is always checked by hand and written to [quest-checks.md](../research/quest-checks.md).
+GitHub runs the same checks on every push, see [CI/CD](#7-cicd). It has no headset, so behavior on a device is always checked by hand and written to [quest-checks.md](../research/quest-checks.md).
 
 ### Working with a real headset
 
@@ -360,30 +360,131 @@ GitHub Actions runs the same checks on every push. It has no headset, so behavio
 
 All rules: [CLAUDE.md](../../CLAUDE.md).
 
-## 7. Build and release
+## 7. CI/CD
+
+**CI** (continuous integration) checks every push. **CD** (continuous delivery) builds the program and puts it in [Releases](https://github.com/Bohdan2003/headset-manager/releases). Both run in GitHub Actions. The last step, installing at the arena, is done by hand.
 
 ```mermaid
-flowchart LR
-    A["Agent changed?"] -->|Yes| B["Build on the Mac, commit packaging/prebuilt"]
-    A -->|No| C["Push a v* tag"]
-    B --> C
-    C --> D["GitHub builds the Windows archive"]
-    D --> E["Install at the arena by hand"]
-    E --> F["Setup tab: update agents over Wi-Fi"]
+flowchart TD
+    A["Push to a branch"] --> B["CI: checks"]
+    B --> C["Pull request, merge to main"]
+    C --> D{"Did the program change?"}
+    D -->|"No, only docs"| E["Only CI runs, no build"]
+    D -->|Yes| F["Build Arena: the same checks again"]
+    T["Push a v* tag"] --> F
+    F -->|"checks failed"| X["Stop: no build, no release"]
+    F -->|"checks passed"| G["Build on Windows"]
+    G --> H["Releases: Arena-windows.zip"]
+    H --> I["By hand: install at the arena"]
+    I --> J["Setup tab: update agents over Wi-Fi"]
 ```
 
-A push to `main` that changes the program also builds the archive by itself, as a pre-release `build-N`. Use it for tests. Use a `v*` tag for a version that goes to the arena.
+### What runs when
 
-The arena uses only Windows. A build on the Mac is needed after an agent change: it signs the new agent and puts it into `packaging/prebuilt/`. It also makes a local `Arena.app` for tests:
+| Event | CI (`ci.yml`) | Build Arena (`release.yml`) |
+|---|---|---|
+| Push to a branch, pull request | Yes | No |
+| Push or merge to `main`, only `.md` files or folders outside the program | Yes | No |
+| Push or merge to `main` with changes in `server/`, `dashboard/`, `agent/`, `packaging/` or `release.yml` | Yes | Pre-release `build-N` |
+| `v*` tag | Yes | Release with the name of the tag |
+| Run workflow (by hand) on `main` | No | Pre-release `build-N` |
+| Run workflow (by hand) on another branch | No | No release. The archive is on the run page for 14 days |
 
-```bash
-cd server && JAVA_HOME=/opt/homebrew/opt/openjdk@17 uv run python ../packaging/build.py
-```
+CI has three jobs: `server` (tests), `dashboard` (lint, build, types match the server) and `agent` (compiles). Build Arena runs the same three jobs first, so a program with failed checks is never published.
 
-- The agent is always built on the same Mac, because the signing key is there (`~/.android/debug.keystore`). If the key is lost, installed agents can't be updated. Where to keep it is still open ([ADR-0024](../adr/0024-agent-signing-key.md)).
-- Installing a new Arena version restarts the server, so headsets lose the connection for a short time.
+### Pre-release or release
 
-Windows build and release details: [packaging/README.md](../../packaging/README.md).
+| | Pre-release `build-N` | Release `v*` |
+|---|---|---|
+| Made by | A merge to `main` | A person who pushes a tag |
+| Checked | Only by the automatic checks | Also by hand on a headset, before the tag |
+| Use it for | Tests | The arena |
+
+### Release a new version
+
+1. **Make a branch** from the latest `main`:
+
+   ```bash
+   git switch main && git pull
+   git switch -c feat/battery-alert
+   ```
+
+2. **Commit and push.** CI checks the branch. If you changed `agent/`, also do the steps in [If the agent changed](#if-the-agent-changed).
+
+   ```bash
+   git push -u origin feat/battery-alert
+   ```
+
+3. **Open a pull request and merge it** when CI is green. If the program changed, GitHub makes a pre-release, for example `build-6`.
+
+   ```bash
+   gh pr create
+   gh pr merge --merge
+   ```
+
+4. **Check the pre-release by hand** on headset 203. If you find a bug, fix it in a new branch and check the next build.
+5. **Put a tag on the commit you checked.** Here `build-6` means "the commit this build was made from". Without it, the tag goes on your current commit, which may be a different one.
+
+   ```bash
+   git fetch --tags
+   git tag -a v1.0.0 build-6 -m "First arena release"
+   git push origin v1.0.0
+   ```
+
+6. **Install it at the arena** when GitHub has published the release: [install guide](install-guide.md#back-up-update-or-move-arena).
+
+In Claude Code, `/release` runs the checks, writes the notes and makes the tag. It tags the current commit, so use it only when that commit is already checked on a headset.
+
+### Version numbers
+
+We use SemVer (semantic versioning): `vMAJOR.MINOR.PATCH`.
+
+| Part | Raise it when | Example |
+|---|---|---|
+| PATCH | You only fixed bugs | `v1.0.0` → `v1.0.1` |
+| MINOR | You added a feature, and everything old still works | `v1.0.1` → `v1.1.0` |
+| MAJOR | Something old stops working without manual work, for example headsets need a new setup by cable | `v1.1.0` → `v2.0.0` |
+
+- When you raise a number, the numbers to the right of it go back to 0.
+- If a release has several changes, the biggest one decides.
+- Never move or reuse a published tag. If `v1.0.0` has a bug, release `v1.0.1`.
+- Do not tag every merge. Make a tag only for a version that goes to the arena.
+- The agent has its own version in `agent/app/build.gradle.kts`. It does not have to match the program version.
+
+### If the agent changed
+
+GitHub does not build the agent for the program. It has no signing key, and Android accepts an update only if it is signed with the same key. So GitHub takes the ready file `packaging/prebuilt/agent.apk` from the repository.
+
+Before you merge a change in the agent:
+
+1. Raise `versionCode` and `versionName` in `agent/app/build.gradle.kts`.
+2. Build on the Mac that has the signing key (`~/.android/debug.keystore`):
+
+   ```bash
+   cd server && JAVA_HOME=/opt/homebrew/opt/openjdk@17 uv run python ../packaging/build.py
+   ```
+
+3. Commit the new `packaging/prebuilt/`.
+
+If you raise the version but forget steps 2 and 3, Build Arena stops with an error. **If you also forget step 1, there is no error, and the program gets the old agent.**
+
+If the key is lost, installed agents can't be updated. Where to keep it is still open ([ADR-0024](../adr/0024-agent-signing-key.md)).
+
+### Why installation is by hand
+
+A new version restarts the server, and headsets lose the connection for a short time. This must not happen during a game. Steps: [install guide](install-guide.md#back-up-update-or-move-arena).
+
+### If something fails
+
+| What you see | What to do |
+|---|---|
+| A job in CI is red | Open the run, then the red job. The error is at the end of the log. Run the same command from section 6 on your computer |
+| `packaging/prebuilt/agent.apk is …, the code is …` | The agent changed: do the steps above |
+| "Types match the server models" failed | Run `npm run gen:types` in `dashboard/` and commit the result |
+| A merge to `main` made no release | Check that the program changed, then look at the run in Actions → **Build Arena** |
+| A server test failed, but the same commit passed before | Press **Re-run failed jobs**. If it repeats, fix the test |
+
+Building the program on your own computer: [packaging/README.md](../../packaging/README.md).
 
 ## 8. Find a problem
 
