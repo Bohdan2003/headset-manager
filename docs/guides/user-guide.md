@@ -45,7 +45,7 @@ flowchart TD
 
 ## 1. Start Arena
 
-1. Double click the Arena program: `Arena.app` on Mac, `Arena.exe` on Windows.
+1. Double click `Arena.exe`.
 2. A small window opens. Wait for the word **Running**. The dashboard opens in the browser by itself.
 3. The first time only: create a password (at least 8 characters). Everyone at the arena uses the same password.
 
@@ -160,7 +160,7 @@ Statistics are about headsets and games. Arena does not collect data about playe
 
 ## 6. Add a new headset
 
-You need a USB cable and the arena computer. The **Setup** tab works only on that computer. Developer mode must be on in the headset. On Windows you may also need the Oculus ADB Driver.
+You need a USB cable and the arena computer. The **Setup** tab works only on that computer. Developer mode must be on in the headset. You may also need the Oculus ADB Driver.
 
 ```mermaid
 flowchart TD
@@ -203,7 +203,7 @@ On the arena computer, open **Setup** and find **Update over Wi-Fi**. Press **Up
 | Problem | What to do |
 |---|---|
 | "No connection to server" on the dashboard | Check that the Arena program is running on the arena computer |
-| All headsets are offline | Check the Arena program and the Wi-Fi. On Windows, check that the firewall allows Arena. If the computer's network address changed, see below |
+| All headsets are offline | Check the Arena program and the Wi-Fi. Check that the firewall allows Arena. If the computer's network address changed, see below |
 | One headset is offline | Check that it is on, awake and connected to the arena Wi-Fi. Then reboot it with the power button |
 | "Confirmation needed in headset" | Put on the headset and tap "Always allow on this network". If there is no window, press Request access |
 | "Not set up" or "Key rejected" | [Set up the headset again](#set-up-a-headset-again) |
@@ -217,10 +217,7 @@ On the arena computer, open **Setup** and find **Update over Wi-Fi**. Press **Up
 
 **If the computer's network address changed:** every headset remembers the address that the computer had during setup. Ask the person who manages the router to give the computer its old address back and to reserve it. Otherwise every headset must be set up again.
 
-`arena.log` is in this folder:
-
-- Mac: `~/Library/Application Support/Arena`
-- Windows: `%APPDATA%\Arena`
+`arena.log` is in the folder `%APPDATA%\Arena`. To open it, paste this path into the address bar of File Explorer.
 
 **Never delete this folder or the file `headsets.db`.** Without it, Arena forgets all headsets and statistics.
 

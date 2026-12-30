@@ -282,7 +282,7 @@ Android accepts only an APK signed with the same key and not older than the inst
 | Dashboard password (scrypt hash) | `auth.json` |
 | ADB private key | Only inside the agent on its headset |
 
-The Arena program keeps its files in `~/Library/Application Support/Arena` (Mac) or `%APPDATA%\Arena` (Windows). **Never delete the database:** without the token hashes no headset can connect.
+The Arena program keeps its files in `%APPDATA%\Arena` (on a developer's Mac: `~/Library/Application Support/Arena`). **Never delete the database:** without the token hashes no headset can connect.
 
 | Entry point | Who may use it |
 |---|---|
@@ -367,14 +367,14 @@ flowchart LR
     A["Agent changed?"] -->|Yes| B["Build on the Mac, commit packaging/prebuilt"]
     A -->|No| C["Push a v* tag"]
     B --> C
-    C --> D["GitHub builds Mac and Windows archives"]
+    C --> D["GitHub builds the Windows archive"]
     D --> E["Install at the arena by hand"]
     E --> F["Setup tab: update agents over Wi-Fi"]
 ```
 
-A push to `main` that changes the program also builds both archives by itself, as a pre-release `build-N`. Use it for tests. Use a `v*` tag for a version that goes to the arena.
+A push to `main` that changes the program also builds the archive by itself, as a pre-release `build-N`. Use it for tests. Use a `v*` tag for a version that goes to the arena.
 
-Build the program on a Mac:
+The arena uses only Windows. A build on the Mac is needed after an agent change: it signs the new agent and puts it into `packaging/prebuilt/`. It also makes a local `Arena.app` for tests:
 
 ```bash
 cd server && JAVA_HOME=/opt/homebrew/opt/openjdk@17 uv run python ../packaging/build.py

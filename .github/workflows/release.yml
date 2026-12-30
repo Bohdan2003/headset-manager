@@ -1,7 +1,8 @@
-# Builds the Arena program and puts the archives in Releases.
+# Builds the Arena program for Windows and puts the archive in Releases.
+# There is no Mac build: the arena uses Windows. A Mac program can be built by hand (packaging/README.md).
 # - push to main that changes the program, or a manual run on main: pre-release build-<run number>
 # - tag v*: normal release
-# - manual run on another branch: archives only on the run page
+# - manual run on another branch: archive only on the run page
 name: Build Arena
 
 on:
@@ -28,15 +29,8 @@ jobs:
 
   build:
     needs: checks
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            archive: Arena-mac.zip
-          - os: windows-latest
-            archive: Arena-windows.zip
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -45,26 +39,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: adb for Mac
-        if: runner.os == 'macOS'
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/tools.zip" https://dl.google.com/android/repository/platform-tools-latest-darwin.zip
-          unzip -q "$RUNNER_TEMP/tools.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/platform-tools" >> "$GITHUB_PATH"
       - name: Build
         working-directory: server
         run: uv run python ../packaging/build.py
-      - name: Mac archive
-        if: runner.os == 'macOS'
-        # ditto, not zip: the .app has symbolic links inside
-        run: ditto -c -k --keepParent dist/Arena.app "${{ matrix.archive }}"
-      - name: Windows archive
-        if: runner.os == 'Windows'
-        run: Compress-Archive -Path dist/Arena -DestinationPath "${{ matrix.archive }}"
+      - name: Archive
+        run: Compress-Archive -Path dist/Arena -DestinationPath Arena-windows.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.archive }}
-          path: ${{ matrix.archive }}
+          name: Arena-windows.zip
+          path: Arena-windows.zip
           if-no-files-found: error
           retention-days: 14 # the long-term copy is in Releases
 
@@ -84,6 +67,6 @@ jobs:
           else
             args=("build-$GITHUB_RUN_NUMBER" --prerelease --target "$GITHUB_SHA")
           fi
-          gh release create "${args[@]}" Arena-mac.zip Arena-windows.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+          gh release create "${args[@]}" Arena-windows.zip --repo "$GITHUB_REPOSITORY" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

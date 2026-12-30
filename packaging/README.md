@@ -1,6 +1,8 @@
 # Building the Arena program
 
-## Mac
+## Mac (only for development)
+
+The arena uses Windows. Build on the Mac after an agent change, because the agent signing key is there, or to test the program locally.
 
 ```bash
 cd server && JAVA_HOME=/opt/homebrew/opt/openjdk@17 uv run python ../packaging/build.py
@@ -35,9 +37,9 @@ We do not rebuild the agent on Windows: it must be signed with the same key as o
 
 Checks on every push: `.github/workflows/ci.yml`. Build: `.github/workflows/release.yml`.
 
-- A `v*` tag (for example `git tag v1.2.0 && git push origin v1.2.0`) builds Mac and Windows and puts the archives in Releases.
-- A push to `main` that changes `server/`, `dashboard/`, `agent/` or `packaging/` (not only `.md` files) builds both and makes a **pre-release** `build-N`. These builds passed the automatic checks, but nobody tested them on a headset.
-- A manual run (Actions → Build Arena → Run workflow) on `main` also makes a pre-release. On another branch it only builds: the archives are on the run page for 14 days.
+- A `v*` tag (for example `git tag v1.2.0 && git push origin v1.2.0`) builds the Windows program and puts `Arena-windows.zip` in Releases.
+- A push to `main` that changes `server/`, `dashboard/`, `agent/` or `packaging/` (not only `.md` files) builds it and makes a **pre-release** `build-N`. These builds passed the automatic checks, but nobody tested them on a headset.
+- A manual run (Actions → Build Arena → Run workflow) on `main` also makes a pre-release. On another branch it only builds: the archive is on the run page for 14 days.
 
 The checks from `ci.yml` run first. If they fail, nothing is built.
 
