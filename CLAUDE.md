@@ -54,6 +54,7 @@ Read a file when your task touches its topic. Do not load all of them.
 | Topic | File |
 |---|---|
 | Short overview for people | `README.md` |
+| Guides for installation, operators and new developers (update when UI texts or main flows change) | `docs/guides/` |
 | Tasks, what is not checked, what is next | `docs/tasks/BOARD.md` (read at the start of a task, update at the end) |
 | What happened, day by day | `docs/progress/` |
 | Target architecture, rules between the parts | `docs/architecture/overview.md` |
