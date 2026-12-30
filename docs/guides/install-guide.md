@@ -18,12 +18,12 @@ flowchart LR
 
 | What | Details |
 |---|---|
-| Computer | Windows, or a Mac with Apple silicon (M1 or newer). It stays on while the arena works |
+| Computer | Windows. It stays on while the arena works |
 | Wi-Fi | One local network for the computer and all headsets. Arena itself does not need the internet |
 | Router access | To reserve an address for the computer |
 | USB cable | It must carry data. Some cables only charge |
 | Meta account | The headset owner's account, with the right to use developer mode (step 4) |
-| Arena archive | `Arena-windows.zip` or `Arena-mac.zip`. See [Get the Arena archive](#get-the-arena-archive) |
+| Arena archive | `Arena-windows.zip`. See [Get the Arena archive](#get-the-arena-archive) |
 | Games | Already installed on the headsets. Arena starts games, but does not install them |
 
 Downloads and developer mode need the internet. Do them before you go to an arena without it.
@@ -44,24 +44,24 @@ The program already contains the server, the dashboard, the headset app and `adb
 
 ### Get the Arena archive
 
-GitHub builds the archives. The repository is private, so you must be signed in to a GitHub account that has access to it. If you have no access, ask the developer to send you the archive.
+GitHub builds the archive. The repository is private, so you must be signed in to a GitHub account that has access to it. If you have no access, ask the developer to send you the archive.
 
 1. Open [Releases](https://github.com/Bohdan2003/headset-manager/releases).
 2. Choose a version:
    - **Latest** (for example `v1.0.0`): a version chosen for the arena. Take this one if it exists.
    - **Pre-release** (for example `build-12`): made automatically after a code change. It may not be tested on a headset. Ask the developer before you use it at the arena.
-3. Under **Assets**, download `Arena-windows.zip` or `Arena-mac.zip`.
+3. Under **Assets**, download `Arena-windows.zip`.
 
 **If the Releases page is empty,** take the archive from GitHub Actions:
 
-1. Open [Actions → Build Arena](https://github.com/Bohdan2003/headset-manager/actions/workflows/release.yml). Do not use the **CI** workflow: it only runs checks and has no archives.
+1. Open [Actions → Build Arena](https://github.com/Bohdan2003/headset-manager/actions/workflows/release.yml). Do not use the **CI** workflow: it only runs checks and has no archive.
 2. Open the newest run with a green check mark.
-3. Scroll down to **Artifacts** and click `Arena-windows.zip` or `Arena-mac.zip`. If they have expired, ask the developer for a new build.
-4. GitHub packs the download into one more zip. Unzip it, and if you see another `Arena-….zip` inside, unzip that too.
+3. Scroll down to **Artifacts** and click `Arena-windows.zip`. If it has expired, ask the developer for a new build.
+4. GitHub packs the download into one more zip. Unzip it, and if you see another `Arena-windows.zip` inside, unzip that too.
 
 How to make a release: [packaging/README.md](../../packaging/README.md#github-actions).
 
-### Windows
+### Start the program
 
 1. Unzip `Arena-windows.zip`.
 2. Move the **whole** `Arena` folder to a permanent place, for example `C:\Arena`. `Arena.exe` does not work without the other files in the folder.
@@ -70,16 +70,6 @@ How to make a release: [packaging/README.md](../../packaging/README.md#github-ac
 5. In the Windows network settings, check that the arena network is set to **Private**.
 
 If the computer does not see a headset by cable in step 5, install the [Oculus ADB Drivers](https://developers.meta.com/horizon/downloads/package/oculus-adb-drivers/): unzip the archive, right click `android_winusb.inf` and choose **Install**.
-
-### Mac
-
-1. Unzip `Arena-mac.zip` and move `Arena.app` to **Applications**.
-2. Double click it. macOS blocks the first start, because the program is not signed with an Apple certificate.
-3. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after step 2.
-4. If macOS asks about incoming connections, click **Allow**.
-
-On macOS 14 and older, you can instead right click `Arena.app` and choose **Open**.
-Do this only with an archive that came from our developer.
 
 ### First start
 
@@ -159,7 +149,7 @@ Then check the whole arena:
 | Arena says "already running", but the page that opens is not Arena | Another program uses port 8000. Close it and start Arena again |
 | The window says "Failed to start" | Send `arena.log` to the developer. The window shows where the file is |
 | The Network address is wrong or says "no network" | Check the network and turn off VPN, then start Arena again |
-| "No headsets connected" on the Setup tab | Try another cable and USB port. Check developer mode. On Windows, install the driver (step 2) |
+| "No headsets connected" on the Setup tab | Try another cable and USB port. Check developer mode. Install the driver (step 2) |
 | "Needs permission", but no window in the headset | Keep the headset awake, disconnect the cable and connect it again |
 | "Not responding" | Disconnect the cable and connect it again |
 | "Not allowed in the headset within 2 minutes" | Remove, then Install again, and answer the second window in time |
@@ -171,10 +161,7 @@ Problems after installation: [user guide](user-guide.md#fix-a-problem).
 
 ## Back up, update or move Arena
 
-All data is in one folder, separate from the program:
-
-- Windows: `%APPDATA%\Arena`
-- Mac: `~/Library/Application Support/Arena`
+All data is in one folder, separate from the program: `%APPDATA%\Arena`. To open it, paste this path into the address bar of File Explorer.
 
 **Never delete this folder.** The file `headsets.db` in it lets the headsets connect. Without it, every headset must be set up again. The folder also has secret files, so do not send it to other people.
 
@@ -183,7 +170,7 @@ All data is in one folder, separate from the program:
 **Update the program,** when nobody is playing:
 
 1. Stop Arena and make a backup.
-2. Replace the old `Arena` folder or `Arena.app` with the new one. The data stays.
+2. Replace the old `Arena` folder with the new one. The data stays.
 3. Start Arena and wait for the headsets to come online.
 4. Open **Setup** and update the headsets: [user guide, section 7](user-guide.md#7-update-the-agent).
 

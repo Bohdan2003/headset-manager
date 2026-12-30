@@ -28,7 +28,7 @@ Arena computer                                   Headsets
 
 ## Quick start
 
-**At the arena:** double click the Arena program (`Arena.app` on Mac, `Arena.exe` on Windows).
+**At the arena:** double click `Arena.exe` (Windows).
 It starts the server and opens the dashboard. The first time, you set a dashboard password.
 
 **For development:**
@@ -56,7 +56,7 @@ cd server && HM_ADMIN_TOKEN=dev-admin uv run python tools/fake_agent.py --count 
 | `server/` | Server: Python, FastAPI, SQLite |
 | `dashboard/` | Dashboard: React, Vite, TypeScript, Tailwind |
 | `agent/` | Headset app: Android, Kotlin |
-| `packaging/` | Builds the Arena program for Mac and Windows |
+| `packaging/` | Builds the Arena program for Windows |
 | `scripts/` | `start.sh` (dev server), `provision.sh` (headset setup by cable) |
 | `docs/` | Architecture, decisions, tasks, progress, checks on the real headset |
 | `spike/` | Old test app, not used in the product |

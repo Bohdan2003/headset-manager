@@ -15,7 +15,7 @@ Old Russian comments in the code: translate them when you edit that file, do not
 Arena computer (one program, one port, local network, no internet)
 ├─ server/     Python, FastAPI, SQLite. WS /agent for headsets, REST /api + WS /live for the dashboard
 ├─ dashboard/  React + Vite + TypeScript + Tailwind. FastAPI serves its build on "/"
-└─ packaging/  Arena.app / Arena.exe: server + dashboard + adb + agent.apk in one program
+└─ packaging/  Arena.exe (Windows): server + dashboard + adb + agent.apk in one program
                         │ WebSocket over Wi-Fi
 agent/  Kotlin app on every headset
 ├─ B: normal app permissions: online, battery, current game, launch, our menu, protection, sleep
